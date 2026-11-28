@@ -20,3 +20,6 @@ mlartifacts/
 .DS_Store
 .idea/
 .vscode/
+mlflow.db
+mlflow.db
+mlflow.db
