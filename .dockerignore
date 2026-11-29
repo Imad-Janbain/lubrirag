@@ -1,0 +1,11 @@
+.env
+.env.*
+.git
+.venv
+data/pdfs
+chroma_db
+mlruns
+mlartifacts
+**/__pycache__
+.pytest_cache
+.ruff_cache
