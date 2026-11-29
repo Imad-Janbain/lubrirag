@@ -1,94 +1,144 @@
-# AI Filmmaking Pipeline
+# LubriRAG
 
-Multi-agent system that turns a one-line concept into a finished short film:
+Prototype d'assistant IA pour la R&D en formulation de lubrifiants, construit sur des articles scientifiques en libre accès consacrés aux additifs (ZDDP, MoDTC, modificateurs de friction, antioxydants) :
 
-```
-Idea → Story → Screenplay → Story Bible → Storyboard → Reference assets → Shots
-     → Video (generate → QC → regenerate) → Voice / Ambience / Score → Film QC → Edit → Final
-```
+- **questions-réponses sourcées** (RAG) : chaque affirmation renvoie à l'article et à la page, et le système indique quand l'information n'est pas dans les documents ;
+- **extraction de mesures expérimentales** (additif, concentration, essai, coefficient de frottement, usure) dans un tableau validé, chaque valeur étant reliée à sa phrase source ;
+- **évaluation chiffrée** de la recherche et comparaison de modèles d'embeddings, suivie dans MLflow ;
+- **exécution 100 % locale** avec Ollama : aucune donnée ne quitte la machine.
 
-Zero Python dependencies (stdlib only) + `ffmpeg`. Runs fully offline in `--mock` mode.
+Prototype personnel réalisé en novembre 2026 : RAG et LLM appliqués à la découverte scientifique en formulation. Les résultats générés doivent être vérifiés par un expert.
 
-## Quick start
+## Aperçu
 
-```bash
-# offline demo: canned agents + ffmpeg placeholder media, exercises every stage incl. the QC loop
-python -m ai_film.cli "A detective discovers that his future self is committing the murders." \
-    --project out/recursion --mock --length 60
+| Réponse citée | Passage source surligné |
+| --- | --- |
+| ![Réponse citée avec ses sources](docs/question.png) | ![Passage source avec les termes de la question surlignés](docs/source.png) |
 
-# real LLM agents (needs ANTHROPIC_API_KEY); media backends still placeholders until you wire them
-python -m ai_film.cli "..." --project out/recursion --length 90 --genre thriller --tone "slow dread"
-```
+| Question hors corpus | Mesures extraites |
+| --- | --- |
+| ![Le modèle indique que l'information est absente](docs/horscorpus.png) | ![Coefficients de frottement extraits par formulation](docs/mesures.png) |
 
-Output folder:
+## Résultats
 
-| File | Stage | Produced by |
-|---|---|---|
-| `story.json` | logline, characters, world, themes, 3 acts, scene list | `StoryAgent` |
-| `screenplay.json` / `.fountain` | action + dialogue per scene | `ScreenwriterAgent` |
-| `bible.json` | canonical character/location prompts, style, palette, voices | `DirectorAgent` |
-| `shotlist.json` | every shot: camera, action, dialogue, duration, resolved prompt, refs, QC status | `StoryboardAgent` + `ShotAgent` |
-| `refs/` | character sheets + location plates (reused for every video shot) | image backend |
-| `shots/` | one clip per attempt, `S02_SH01_a2.mp4` = scene 2, shot 1, attempt 2 | video backend |
-| `audio/` | per-line TTS, per-shot ambience, score | TTS / audio backend |
-| `qc_report.json` | story-level continuity / coherence / pacing issues | `FilmQCAgent` |
-| `edl.json` | edit decision list (order, transitions, subtitles) | `Editor` |
-| `<title>_final.mp4` | rendered film | `Editor` (ffmpeg) |
+Corpus : 15 articles en libre accès (CC BY), découpés en 833 passages.
+
+### Recherche — 22 questions de test, dont 6 en français
+
+| Modèle d'embeddings | Taille des passages | hit@5 | MRR |
+| --- | --- | --- | --- |
+| nomic-embed-text | 1000 caractères | 0,95 | 0,90 |
+| mxbai-embed-large | 1000 caractères | 0,95 | 0,92 |
+| nomic-embed-text | 500 caractères | 0,91 | 0,91 |
+
+- **hit@5** : part des questions dont le bon article figure dans les 5 premiers passages. **MRR** : récompense aussi le rang (1 si premier, 0,5 si deuxième…).
+- Les passages de 1000 caractères retrouvent mieux la bonne source que ceux de 500.
+- mxbai classe un peu mieux la bonne source, mais il est plus lourd : nomic reste le choix par défaut.
+- Seul raté : une question en français sans terme technique commun avec l'article anglais ; la même question en anglais retrouve le bon article. Pistes : modèle d'embeddings multilingue, ou reformulation de la question par le LLM avant la recherche.
+- Avec 22 questions, une question vaut 4,5 points : ces écarts indiquent des tendances.
+
+![Onglet Évaluation de l'interface](docs/evaluation.png)
+
+### Génération
+
+- **Question hors corpus** (« Quel est le prix d'un litre d'huile moteur ? ») : le modèle répond qu'il ne trouve pas l'information dans les extraits fournis, au lieu d'inventer. Les passages récupérés ont une similarité de 0,55, contre environ 0,85 pour une question couverte par le corpus.
+- **Cas d'erreur observé** : la recherche retrouve le bon article, mais le modèle local (llama3.1:8b) déduit une réponse fausse à partir d'un passage incomplet. La citation de la page a permis de détecter l'erreur. Pistes : plus de passages (réglable dans l'interface), prompt plus strict, reclassement des passages (reranker), modèle plus capable.
+
+### Extraction des mesures
+
+- 100 mesures extraites de 80 passages, en local.
+- Phrase-preuve retrouvée dans le texte source : 95 %.
+- Vérification manuelle de 10 lignes : 8/10 correctes. Erreur typique : additif mal attribué alors que la phrase-preuve est juste.
+- Limite : les 80 passages traités proviennent de 2 articles ; la prochaine étape est un échantillonnage sur tout le corpus.
+
+## Données
+
+Uniquement des articles scientifiques **en libre accès sous licence CC BY**, listés avec leurs auteurs et leur DOI dans [`data/sources.csv`](data/sources.csv). Les PDF ne sont pas redistribués dans ce dépôt (téléchargement : `make pdfs`). Le fichier `data/chunks.jsonl` contient les passages extraits de ces articles, avec attribution, conformément à la licence CC BY.
 
 ## Architecture
 
-```
-ai_film/
-  models.py           typed artifacts (Idea, Story, Screenplay, StoryBible, Shot, QCReport, EDL...)
-  llm.py              LLM abstraction: AnthropicLLM (urllib, no SDK) / MockLLM
-  agents/
-    story.py          Idea -> Story
-    screenwriter.py   Story -> Screenplay
-    director.py       Story + Screenplay -> StoryBible   (consistency source of truth)
-    storyboard.py     Screenplay scene -> shots (3-8s, one action each)
-    shot.py           injects bible fragments + reference images into each shot prompt (deterministic)
-    qc.py             ShotQC (vision critic on sampled frames) + FilmQCAgent (story-level)
-  generators/
-    base.py           protocols: ImageGenerator, VideoGenerator, TTS, AudioGenerator, VisionCritic
-    mock.py           offline ffmpeg-based implementations (with simulated bad takes)
-    anthropic_critic.py  real multimodal critic (frames + refs -> rubric JSON)
-    template_real.py  skeleton for wiring Higgsfield / Runway / Kling / ElevenLabs / Suno ...
-  audio.py            TTS casting from bible voices, timing inside shots, ambience, score
-  editing.py          EDL builder + ffmpeg render (mix, subtitles, transitions, grade)
-  orchestrator.py     stage runner with JSON checkpoints and the generate/QC/regenerate loop
-  cli.py
+```mermaid
+flowchart LR
+    A[Articles PDF<br/>CC BY + DOI] --> N[Nettoyage<br/>en-têtes, références]
+    N --> B[Découpage<br/>passages + page]
+    B --> C[Embeddings]
+    C --> D[(Chroma)]
+    Q[Question FR/EN] --> R[Recherche<br/>top-k passages]
+    D --> R
+    R --> L[LLM<br/>Ollama ou Mistral]
+    L --> S[Réponse citée]
+    B --> X[Extraction LLM<br/>JSON + preuve]
+    X --> V[Validation<br/>Pydantic]
+    V --> T[Tableau de mesures]
 ```
 
-### How consistency is enforced
-1. `DirectorAgent` writes one **canonical `visual_prompt` per character and location**. The
-   `ShotAgent` never paraphrases it; it concatenates it verbatim into every shot prompt.
-2. Reference images are generated once from those prompts (`refs/`) and attached to every
-   shot that features the character/location, so the video backend can condition on them.
-3. `ShotQC` samples frames from each clip and asks a vision critic to score
-   character consistency, continuity, visual quality, action match against the references.
-   Fail → the critic's `fix_prompt_delta` is appended and the shot is regenerated
-   (up to `--max-attempts`). Still failing → kept and tagged `[NEEDS HUMAN REVIEW]`.
-4. `FilmQCAgent` reviews the whole shot list against the screenplay for story-level issues.
+| Brique | Choix | Pourquoi |
+| --- | --- | --- |
+| Lecture PDF | PyMuPDF | rapide, texte par page pour citer la source |
+| Embeddings | `nomic-embed-text` (Ollama) / `mistral-embed` | local et léger / via API |
+| Base vectorielle | Chroma (fichiers locaux) | aucune infrastructure à installer |
+| LLM | `llama3.1:8b` (Ollama) / `mistral-small-latest` | même code grâce à l'API compatible OpenAI |
+| Sortie structurée | JSON + Pydantic | rejet des réponses invalides |
+| Suivi | MLflow | métriques d'évaluation, traçage optionnel des appels LLM |
+| Interface | Streamlit | réponses citées, mesures, évaluation, architecture |
+| Livraison | Docker Compose, GitHub Actions | démo en une commande, tests et détection de secrets à chaque push |
 
-### Human in the loop
-Every stage is a JSON checkpoint. Edit `bible.json` (recast a character, change the palette)
-then rerun with `--from assets` to regenerate refs, shots, audio and the cut. Edit
-`shotlist.json` and rerun with `--from video`. Nothing upstream is recomputed.
+| Module | Rôle |
+| --- | --- |
+| `src/lubrirag/ingest.py` | lecture des PDF, nettoyage, découpage en passages avec leur page |
+| `src/lubrirag/index.py` | embeddings et index Chroma |
+| `src/lubrirag/rag.py` | recherche des passages et réponse citée |
+| `src/lubrirag/extract.py` | extraction des mesures en JSON validé, avec phrase-preuve |
+| `src/lubrirag/evaluate.py` | hit@k et MRR, suivis dans MLflow |
+| `src/lubrirag/config.py` | choix du fournisseur (Ollama ou Mistral) |
+| `app/streamlit_app.py` | interface de démonstration |
 
-## Wiring real backends
-Implement the protocols in `generators/base.py` (see `template_real.py`) and register them in
-`cli.build_backends`. The agents and orchestrator are backend-agnostic. Recommended mapping:
+## Démarrage rapide avec Docker
 
-| Protocol | Good fits |
-|---|---|
-| `ImageGenerator` | Flux, Imagen, Higgsfield image models |
-| `VideoGenerator` | image-to-video with reference conditioning (Kling, Runway Gen-4, Veo, Higgsfield) |
-| `TTS` | ElevenLabs (create one voice per bible character, cache the id) |
-| `AudioGenerator` | Stable Audio / Suno for score, ElevenLabs SFX for ambience |
-| `VisionCritic` | `AnthropicVisionCritic` (ships here) |
+Prérequis : Docker. Aucune clé d'API : tout tourne en local et aucune donnée ne sort de la machine.
 
-## Extending
-- Parallel generation: shots are independent; wrap the video loop in a `ThreadPoolExecutor`.
-- Lip sync: after TTS, pass `audio/<shot>_dlg*.wav` to a lip-sync model before QC.
-- Per-act score: split the music cue in `audio.py` by `Scene.act`.
-- Cost control: `Shot.attempts` + a budget counter in the orchestrator.
+```bash
+git clone https://github.com/Imad-Janbain/lubrirag.git && cd lubrirag
+docker compose up --build
+```
+
+Ouvrir http://localhost:8501. Le premier lancement télécharge les modèles (environ 2,5 Go) et construit l'index. Dans Docker, un modèle plus petit (`llama3.2:3b`) est utilisé par défaut pour tourner sur un CPU ; pour en choisir un autre : `OLLAMA_CHAT_MODEL=llama3.1:8b docker compose up`.
+
+## Installation locale
+
+Prérequis : [uv](https://docs.astral.sh/uv/) et [Ollama](https://ollama.com).
+
+```bash
+ollama pull llama3.1:8b && ollama pull nomic-embed-text
+make setup        # dépendances + fichier .env à partir de .env.example
+make pdfs         # télécharge les articles listés dans data/sources.csv
+make ingest       # PDF -> data/chunks.jsonl
+make index        # passages -> index vectoriel
+make ask Q="What is the combined effect of ZDDP and MoDTC on friction?"
+make app          # interface sur http://localhost:8501
+```
+
+Pour utiliser Mistral : renseigner `MISTRAL_API_KEY` dans `.env`, mettre `PROVIDER=mistral`, puis relancer `make index`.
+
+## Évaluation et tests
+
+- `make eval` : hit@5 et MRR de la recherche sur un jeu de questions écrit à partir des articles ([`data/eval.csv`](data/eval.csv)), enregistrés dans MLflow (`uv run mlflow ui`).
+- `make extract` : extraction des mesures ; contrôle automatique que la phrase-preuve existe dans le texte source, puis vérification manuelle d'un échantillon contre les PDF.
+- `make test` : tests unitaires (découpage, nettoyage, validation des extractions, métriques), exécutés en intégration continue.
+
+## Sécurité et confidentialité
+
+- Aucun secret dans le dépôt : clés dans `.env` (ignoré par Git et exclu de l'image Docker), modèle fourni dans `.env.example`, détection des secrets (gitleaks) à chaque push.
+- Mode local par défaut (Ollama) : les documents ne quittent pas la machine. Une API gratuite n'est utilisée qu'avec des documents publics ; pour des documents internes, il faut un modèle hébergé en interne ou un contrat entreprise.
+- Les passages récupérés sont traités comme des données et non comme des instructions (protection contre l'injection de prompt).
+
+## Limites et suites possibles
+
+- Corpus volontairement réduit et jeu d'évaluation de petite taille.
+- Les tableaux et figures des PDF sont mal lus par l'extraction texte : OCR et analyse de mise en page à ajouter, notamment pour des documents scannés.
+- Pour un usage en entreprise : filtrage des documents selon les droits de l'utilisateur, authentification, journalisation maîtrisée, évaluation automatique à chaque changement de modèle.
+- Étapes suivantes envisagées : lien avec des données d'essais, agents combinant recherche documentaire et analyse de données, proposition et priorisation d'expériences.
+
+## Licence
+
+Code sous licence MIT. Les articles restent la propriété de leurs auteurs (licence CC BY, voir `data/sources.csv`).
