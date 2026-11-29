@@ -1,0 +1,101 @@
+additive,concentration,base_oil,test,property,value,conditions,evidence,evidence_found,file,doi,page,extracted_by
+Perfad XG 2500,,,,friction coefficient reduction,20.83%,90°C,the average friction coefﬁcient is reduced by a maximum of 20.83% (90 ◦C),True,lubricants-11-00196.pdf,10.3390/lubricants11050196,1,ollama
+MoDTC,,,,total wear depth reduction,49.6%,,the total wear depth is reduced by 49.6%,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,1,ollama
+Perfad XG 2500,,,,total wear depth reduction,49.6%,,"When Perfad XG 2500 is combined with ZDDP, it has the best synergistic anti-wear effect, and the total wear depth is reduced by 49.6%",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,1,ollama
+Perfad XG 2500,,,,friction coefficient reduction,14.4%,30 ◦C,"The friction coefﬁcients are hardly affected by temperature, and the average friction coefﬁcient is reduced by a maximum of 14.4% (30 ◦C)",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,1,ollama
+Perfad XG 2500 + MoDTC + ZDDP,,,,friction coefficient reduction,15.2%,30 ◦C,"When Perfad XG 2500, MoDTC and ZDDP are used together, the average friction coefﬁcient is reduced by up to 15.2% (30 ◦C)",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,1,ollama
+BP,,,tribological properties,friction coefficient,0.113,"30°C, stable stage (150–600 s)","At the stable stage, the friction coefﬁcients of BP and BPM are close, which are 0.113 and 0.114, respectively.",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,4,ollama
+BPM,,,tribological properties,friction coefficient,0.114,"30°C, stable stage (150–600 s)","At the stable stage, the friction coefﬁcients of BP and BPM are close, which are 0.113 and 0.114, respectively.",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,4,ollama
+BPZ,,,tribological properties,friction coefficient,0.107,"30°C, stable stage (150–600 s)","The average friction coefﬁcients of the two are 0.107 and 0.106, respectively,",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,4,ollama
+BPMZ,,,tribological properties,friction coefficient,0.106,"30°C, stable stage (150–600 s)","The average friction coefﬁcients of the two are 0.107 and 0.106, respectively,",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,4,ollama
+BO,,,tribological properties,friction coefficient,0.125,"30°C, stable stage (150–600 s)","The average friction coefﬁcient of the stable stage (150–600 s) is the highest of all oils, reaching 0.125.",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,4,ollama
+MoDTC,,BO,friction coefficient,average friction coefficient,0.121,"60 ◦C, 0–200 s stage",The average friction coefﬁcients of the ﬁve oils are 0.121 (BO),True,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+MoDTC,,BP,friction coefficient,average friction coefficient,0.118,,The average friction coefﬁcients of the ﬁve oils are 0.118 (BP),False,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+MoDTC,,BPM,friction coefficient,average friction coefficient,0.104,,The average friction coefﬁcients of the ﬁve oils are 0.104 (BPM),False,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+ZDDP,,BPZ,friction coefficient,average friction coefficient,0.107,,The average friction coefﬁcients of the ﬁve oils are 0.107 (BPZ),False,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+MoDTC/ZDDP,,BPMZ,friction coefficient,average friction coefficient,0.108,,The average friction coefﬁcients of the ﬁve oils are 0.108 (BPMZ),False,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+MoDTC,,BO,friction coefficient reduction,percentage,-2.48%,,"Compared with BO, BP/BPM/BPZ/BPMZ can reduce the friction coefﬁcients by 2.48%, 14.05%, 11.57%, and 10.74%, respectively.",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+MoDTC,,BP,friction coefficient reduction,percentage,-14.05%,,"Compared with BO, BP/BPM/BPZ/BPMZ can reduce the friction coefﬁcients by 2.48%, 14.05%, 11.57%, and 10.74%, respectively.",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+MoDTC,,BPZ,friction coefficient reduction,percentage,-11.57%,,"Compared with BO, BP/BPM/BPZ/BPMZ can reduce the friction coefﬁcients by 2.48%, 14.05%, 11.57%, and 10.74%, respectively.",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+MoDTC/ZDDP,,BPMZ,friction coefficient reduction,percentage,-10.74%,,"Compared with BO, BP/BPM/BPZ/BPMZ can reduce the friction coefﬁcients by 2.48%, 14.05%, 11.57%, and 10.74%, respectively.",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+BP,,BO,friction coefficient,reduction,2.48%,,"Compared with BO, BP/BPM/BPZ/BPMZ can reduce the friction coefﬁcients by 2.48%,",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+BPM,,BO,friction coefficient,reduction,14.05%,,"Compared with BO, BP/BPM/BPZ/BPMZ can reduce the friction coefﬁcients by 14.05%,",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+BPZ,,BO,friction coefficient,reduction,11.57%,,"Compared with BO, BP/BPM/BPZ/BPMZ can reduce the friction coefﬁcients by 11.57%,",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+BPMZ,,BO,friction coefficient,reduction,10.74%,,"Compared with BO, BP/BPM/BPZ/BPMZ can reduce the friction coefﬁcients by 10.74%,",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+BP,,BO,friction coefficient,reduction,1.67%,,"Compared with BO, BP/BPM/BPZ/BPMZ can reduce the friction coefﬁcients by 1.67%,",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+BPM,,BO,friction coefficient,reduction,20.83%,,"Compared with BO, BP/BPM/BPZ/BPMZ can reduce the friction coefﬁcients by 20.83%,",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+BPZ,,BO,friction coefficient,reduction,9.17%,,"Compared with BO, BP/BPM/BPZ/BPMZ can reduce the friction coefﬁcients by 9.17%,",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+BPMZ,,BO,friction coefficient,reduction,10.00%,,"Compared with BO, BP/BPM/BPZ/BPMZ can reduce the friction coefﬁcients by 10.00%,",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+BPM,,BO,friction coefficient,average value,0.095,90 ◦C,"At 90 ◦C, the average friction coefﬁcients of the ﬁve oils are 0.12, 0.118, 0.095,",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+BPMZ,,BO,friction coefficient,average value,0.108,90 ◦C,"At 90 ◦C, the average friction coefﬁcients of the ﬁve oils are 0.12, 0.118, 0.095, 0.109, and 0.108,",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,5,ollama
+ZDDP,,,wear scar depth at 120°C,wear scar depth,almost did not increase,later stage (120°C),The increase in temperature is conducive to the formation of an anti-wear layer for ZDDP.,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,7,ollama
+BPMZ,,,wear scar width and depth at 40th min,width and depth of wear scar,"541.2 µm, 5.89 µm",end of the test (40th min),"At the end of the test (40th min), the width and depth of the wear scar are 541.2 µm and 5.89 µm, respectively.",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,7,ollama
+BO,,,wear amount among five oils,wear amount,largest,among five oils,"Comparing the ﬁve oils, it can be seen that BO has the largest wear amount.",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,7,ollama
+BP,,BO,wear scar,width,15.2%,,"Compared with BO, the width and depth of BP wear scar decreased by 15.2% and 27.9% respectively.",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,7,ollama
+BP,,BO,wear scar,depth,27.9%,,"Compared with BO, the width and depth of BP wear scar decreased by 15.2% and 27.9% respectively.",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,7,ollama
+BPM,,BO,wear scar,width,25.4%,,"Compared to BO, the width and depth of the wear scar decreased by 25.4% and 32.4%, respectively.",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,7,ollama
+BPM,,BO,wear scar,depth,32.4%,,"Compared to BO, the width and depth of the wear scar decreased by 25.4% and 32.4%, respectively.",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,7,ollama
+BPZ,,,wear scar,depth,,,The depth of BPZ wear scar is the smallest.,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,7,ollama
+BPMZ,,,wear scar,width,7.3%,,"The wear depth and width decreased by 33.9% and 7.3% compared to BO, respectively.",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,7,ollama
+BPMZ,,,wear scar,depth,33.9%,,"The wear depth and width decreased by 33.9% and 7.3% compared to BO, respectively.",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,7,ollama
+MoDTC,0.2,BO+PFM,Roughness/μm Width/mm,Roughness,-1.5,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+MoDTC,0.2,BO+PFM,Roughness/μm Width/mm,Width,-1.0,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+MoDTC,0.2,BO+PFM,Roughness/μm Width/mm,Width,-0.5,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+MoDTC,0.0,BO+PFM,Roughness/μm Width/mm,Width,0.0,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+MoDTC,0.5,BO+PFM,Roughness/μm Width/mm,Width,0.5,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+MoDTC,1.0,BO+PFM,Roughness/μm Width/mm,Width,1.0,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+MoDTC,1.5,BO+PFM,Roughness/μm Width/mm,Width,1.5,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+ZDDP,0.2,BO+PFM,Roughness/μm Width/mm,Width,-1.5,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+ZDDP,0.2,BO+PFM,Roughness/μm Width/mm,Width,-1.0,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+ZDDP,0.2,BO+PFM,Roughness/μm Width/mm,Width,-0.5,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+ZDDP,0.0,BO+PFM,Roughness/μm Width/mm,Width,0.0,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+ZDDP,0.5,BO+PFM,Roughness/μm Width/mm,Width,0.5,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+ZDDP,1.0,BO+PFM,Roughness/μm Width/mm,Width,1.0,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+ZDDP,1.5,BO+PFM,Roughness/μm Width/mm,Width,1.5,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+MoDTC+ZDDP,0.2,BO+PFM,Roughness/μm Width/mm,Width,-1.5,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+MoDTC+ZDDP,0.2,BO+PFM,Roughness/μm Width/mm,Width,-1.0,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+MoDTC+ZDDP,0.2,BO+PFM,Roughness/μm Width/mm,Width,-0.5,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+MoDTC+ZDDP,0.0,BO+PFM,Roughness/μm Width/mm,Width,0.0,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+MoDTC+ZDDP,0.5,BO+PFM,Roughness/μm Width/mm,Width,0.5,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+MoDTC+ZDDP,1.0,BO+PFM,Roughness/μm Width/mm,Width,1.0,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+MoDTC+ZDDP,1.5,BO+PFM,Roughness/μm Width/mm,Width,1.5,0.4,0.0 0.2 0.4 0.6 0.8 -1.5,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+MoDTC,,BO+PFM,Roughness/μm,Ra,0.1,,"The roughness average (Ra) of BPZ is the smallest, which is 0.1 µm.",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+MoDTC,,BO+PFM,Roughness/μm,Ra,0.208,,"The Ra value of BPM (0.208 µm) is the highest,",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,10,ollama
+Perfad XG 2500,,BO,friction coefficient,initial friction,lower,low temperatures (30 ◦C),The additive Perfad XG 2500 can provide lower initial friction at low temperatures (30 ◦C).,False,lubricants-11-00196.pdf,10.3390/lubricants11050196,14,ollama
+BP,,BO,friction coefficient,antifriction effect,9.6%,30 ◦C,"Compared with BO, BP has the best antifriction effect at 30 ◦C (9.6%).",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,14,ollama
+Perfad XG 2500,,BO,friction reduction effect,value,20.83%,90 ◦C,"Compared with BO, the friction reduction effect of BPM at 90 ◦C is as high as 20.83%",True,lubricants-11-00196.pdf,10.3390/lubricants11050196,15,ollama
+Perfad XG 2500,,BO,wear depth,value,32.4%,,and the wear depth is reduced by 32.4%,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,15,ollama
+ZDDP,,BO,friction reduction effect,value,14.4%,30 ◦C,BPZ can reduce friction by up to 14.4% (30 ◦C),True,lubricants-11-00196.pdf,10.3390/lubricants11050196,15,ollama
+ZDDP,,BO,wear depth,value,49.6%,,and wear depth by 49.6%,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,15,ollama
+"PFM, MoDTC, and ZDDP",,BO,friction coefficient,value,15.2%,30 ◦C,the average friction coefﬁcient can be reduced by up to 15.2% (30 ◦C),True,lubricants-11-00196.pdf,10.3390/lubricants11050196,15,ollama
+"PFM, MoDTC, and ZDDP",,BO,wear depth,value,33.9%,,and the wear depth can be reduced by 33.9%,True,lubricants-11-00196.pdf,10.3390/lubricants11050196,15,ollama
+ND particles,0.1 wt%,PAO oil,,,,diluted in PAO oil,"When purchased, ND particles were diluted in PAO oil with a concentration of 0.1 wt%.",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,3,ollama
+NDs,,,,size,6-18 nm,,Figure 1c reveals that the size of the NDs varied between 6 and 18 nm.,True,lubricants-13-00001.pdf,10.3390/lubricants13010001,5,ollama
+NDs,,,,size,10-40 nm,,"The DLS results indicated that the majority of particles remained within the range of 10–40 nm,",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,5,ollama
+NDs,,,,frictional performance,<50 nm,,"To achieve the best frictional performance of NDs, the range should be lower than 50 nm,",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,5,ollama
+NDs,,,,roughness,401 ± 1.2 (nm),,"The measured roughness for the pin and plate surfaces was 401 ± 1.2 (nm) and 57.8 ± 1.02 (nm), respectively.",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,5,ollama
+NDs,,,,roughness,57.8 ± 1.02 (nm),,"The measured roughness for the pin and plate surfaces was 401 ± 1.2 (nm) and 57.8 ± 1.02 (nm), respectively.",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,5,ollama
+NDs,,,,hardness,59.2 ± 0.6 (HRC),,"The hardness of the pins was 59.2 ± 0.6 (HRC), and for plates, it was 64.8 ± 0.12 (HRC).",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,5,ollama
+NDs,,,,hardness,64.8 ± 0.12 (HRC),,"The hardness of the pins was 59.2 ± 0.6 (HRC), and for plates, it was 64.8 ± 0.12 (HRC).",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,5,ollama
+NDs,,,,elastic modulus,190-210 GPa,,"Also, the elastic modulus for pins and plates was within the range of 190–210 GPa.",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,5,ollama
+MoDTC,,,,COF (Coefficient of Friction),~0.06,,"the lubricant with MoDTC, GMO and ZDDP (PMoGZ) showed a fluctuating COF throughout the experiments but reached the lowest COF (~0.06)",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,6,ollama
+MoDTC,,,tribotests,coefficient of friction,~0.10,end of the test,"For lubricant with MoDTC and NDs (PMoN), the friction was lower initially but over time, the COF increased, reaching a value of ~0.10 at the end of the test.",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,7,ollama
+MoDTC,,,tribotests,coefficient of friction,~0.06,,"The lubricant with MoDTC, GMO and NDs (PMoGN) showed a COF of ~0.06, lower than the COF obtained from lubricant with MoDTC and GMO (PMoG).",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,7,ollama
+MoDTC,,,,COF,~0.06,,"The lubricant with MoDTC, GMO and NDs (PMoGN) showed a COF of ~0.06,",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,7,ollama
+MoDTC,,,,COF,~0.052,,"The calculated COF value (average) for lubricant with MoDTC, GMO, ZDDP and NDs (PMoGZN) was around 0.052,",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,7,ollama
+MoDTC,,,,COF,~0.048,,"The lowest COF was exhibited by lubricant with MoDTC, ZDDP and NDs (PMoZN), approximately 0.048.",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,7,ollama
+GMO,,,,COF,~0.06,,"The lubricant with MoDTC, GMO and NDs (PMoGN) showed a COF of ~0.06,",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,7,ollama
+ZDDP,,,,COF,~0.052,,"The calculated COF value (average) for lubricant with MoDTC, GMO, ZDDP and NDs (PMoGZN) was around 0.052,",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,7,ollama
+ZDDP,,,,COF,~0.048,,"The lowest COF was exhibited by lubricant with MoDTC, ZDDP and NDs (PMoZN), approximately 0.048.",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,7,ollama
+NDs,,,,COF,~0.06,,"The lubricant with MoDTC, GMO and NDs (PMoGN) showed a COF of ~0.06,",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,7,ollama
+NDs,,,,COF,~0.052,,"The calculated COF value (average) for lubricant with MoDTC, GMO, ZDDP and NDs (PMoGZN) was around 0.052,",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,7,ollama
+NDs,,,,COF,~0.048,,"The lowest COF was exhibited by lubricant with MoDTC, ZDDP and NDs (PMoZN), approximately 0.048.",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,7,ollama
+MoDTC,,,50 ◦C temperature test,COF,~0.07,,"The lubricant with MoDTC (PMo) showed a friction coefficient of around 0.07,",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,8,ollama
+MoDTC and ZDDP,,,,COF,~0.06,,"The lubricant with MoDTC and ZDDP (PMoZ) showed a lower COF (~0.06),",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,8,ollama
+"MoDTC, GMO and ZDDP",,,,COF,~0.06,,"notably similar to the COF of lubricant containing MoDTC, GMO and ZDDP (PMoGZ) (~0.06).",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,8,ollama
+MoDTC and GMO,,,,COF,~0.09,,"The highest COF at this elevated temperature was also observed by lubricant containing MoDTC and GMO (PMoG), ~0.09,",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,8,ollama
+MoDTC,,,,COF,0.06,with NDs at 80 ◦C,"The lubricant combination with MoDTC, GMO and NDs (PMoGN) showed a decreased coefficient of friction of approximately 0.06,",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,8,ollama
+MoDTC,,,,COF,0.08,with ZDDP and NDs at 80 ◦C,"The lubricant with MoDTC, ZDDP and NDs (PMoZN) showed a higher COF of approximately 0.08 at this temperature.",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,8,ollama
+MoDTC,,,wear volume loss,wear volume loss,high wear volume loss,80 ◦C,lubricant with MoDTC and GMO (PMoG) showed a high wear volume loss at 80 ◦C,True,lubricants-13-00001.pdf,10.3390/lubricants13010001,9,ollama
+MoDTC,,,wear volume loss,wear volume loss,lowest wear volume loss,,PMoZ lubricant that contained MoDTC and ZDDP showed the lowest wear volume loss,True,lubricants-13-00001.pdf,10.3390/lubricants13010001,9,ollama
+"MoDTC, ZDDP, GMO",,,wear volume loss,wear volume loss,lower wear volume loss,higher temperatures,"Lubricant combinations with MoDTC, ZDDP and GMO (PMoGZ) also showed a lower wear volume loss at higher temperatures",True,lubricants-13-00001.pdf,10.3390/lubricants13010001,9,ollama
