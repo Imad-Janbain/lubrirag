@@ -9,51 +9,19 @@ Prototype d'assistant IA pour la R&D en formulation de lubrifiants, construit su
 
 Prototype personnel réalisé en novembre 2026 : RAG et LLM appliqués à la découverte scientifique en formulation. Les résultats générés doivent être vérifiés par un expert.
 
-## Aperçu
+## Objectif
 
-| Réponse citée | Passage source surligné |
-| --- | --- |
-| ![Réponse citée avec ses sources](docs/question.png) | ![Passage source avec les termes de la question surlignés](docs/source.png) |
+Aider un formulateur à exploiter la littérature scientifique : retrouver une information avec sa source, et transformer le texte des articles en données expérimentales structurées, sous le contrôle d'un expert.
 
-| Question hors corpus | Mesures extraites |
-| --- | --- |
-| ![Le modèle indique que l'information est absente](docs/horscorpus.png) | ![Coefficients de frottement extraits par formulation](docs/mesures.png) |
-
-## Résultats
-
-Corpus : 15 articles en libre accès (CC BY), découpés en 833 passages.
-
-### Recherche — 22 questions de test, dont 6 en français
-
-| Modèle d'embeddings | Taille des passages | hit@5 | MRR |
-| --- | --- | --- | --- |
-| nomic-embed-text | 1000 caractères | 0,95 | 0,90 |
-| mxbai-embed-large | 1000 caractères | 0,95 | 0,92 |
-| nomic-embed-text | 500 caractères | 0,91 | 0,91 |
-
-- **hit@5** : part des questions dont le bon article figure dans les 5 premiers passages. **MRR** : récompense aussi le rang (1 si premier, 0,5 si deuxième…).
-- Les passages de 1000 caractères retrouvent mieux la bonne source que ceux de 500.
-- mxbai classe un peu mieux la bonne source, mais il est plus lourd : nomic reste le choix par défaut.
-- Seul raté : une question en français sans terme technique commun avec l'article anglais ; la même question en anglais retrouve le bon article. Pistes : modèle d'embeddings multilingue, ou reformulation de la question par le LLM avant la recherche.
-- Avec 22 questions, une question vaut 4,5 points : ces écarts indiquent des tendances.
-
-![Onglet Évaluation de l'interface](docs/evaluation.png)
-
-### Génération
-
-- **Question hors corpus** (« Quel est le prix d'un litre d'huile moteur ? ») : le modèle répond qu'il ne trouve pas l'information dans les extraits fournis, au lieu d'inventer. Les passages récupérés ont une similarité de 0,55, contre environ 0,85 pour une question couverte par le corpus.
-- **Cas d'erreur observé** : la recherche retrouve le bon article, mais le modèle local (llama3.1:8b) déduit une réponse fausse à partir d'un passage incomplet. La citation de la page a permis de détecter l'erreur. Pistes : plus de passages (réglable dans l'interface), prompt plus strict, reclassement des passages (reranker), modèle plus capable.
-
-### Extraction des mesures
-
-- 100 mesures extraites de 80 passages, en local.
-- Phrase-preuve retrouvée dans le texte source : 95 %.
-- Vérification manuelle de 10 lignes : 8/10 correctes. Erreur typique : additif mal attribué alors que la phrase-preuve est juste.
-- Limite : les 80 passages traités proviennent de 2 articles ; la prochaine étape est un échantillonnage sur tout le corpus.
-
-## Données
-
-Uniquement des articles scientifiques **en libre accès sous licence CC BY**, listés avec leurs auteurs et leur DOI dans [`data/sources.csv`](data/sources.csv). Les PDF ne sont pas redistribués dans ce dépôt (téléchargement : `make pdfs`). Le fichier `data/chunks.jsonl` contient les passages extraits de ces articles, avec attribution, conformément à la licence CC BY.
+```mermaid
+flowchart LR
+    P[Publications scientifiques<br/>15 articles CC BY] --> L((LubriRAG))
+    Q[Question du chercheur<br/>français ou anglais] --> L
+    L --> R[Réponse citée<br/>article + page]
+    L --> M[Tableau de mesures<br/>valeur + phrase-preuve]
+    R --> E[Expert<br/>vérifie et décide]
+    M --> E
+```
 
 ## Architecture
 
@@ -92,6 +60,10 @@ flowchart LR
 | `src/lubrirag/evaluate.py` | hit@k et MRR, suivis dans MLflow |
 | `src/lubrirag/config.py` | choix du fournisseur (Ollama ou Mistral) |
 | `app/streamlit_app.py` | interface de démonstration |
+
+## Données
+
+Uniquement des articles scientifiques **en libre accès sous licence CC BY**, listés avec leurs auteurs et leur DOI dans [`data/sources.csv`](data/sources.csv). Les PDF ne sont pas redistribués dans ce dépôt (téléchargement : `make pdfs`). Le fichier `data/chunks.jsonl` contient les passages extraits de ces articles, avec attribution, conformément à la licence CC BY.
 
 ## Démarrage rapide avec Docker
 
@@ -138,6 +110,48 @@ Pour utiliser Mistral : renseigner `MISTRAL_API_KEY` dans `.env`, mettre `PROVID
 - Les tableaux et figures des PDF sont mal lus par l'extraction texte : OCR et analyse de mise en page à ajouter, notamment pour des documents scannés.
 - Pour un usage en entreprise : filtrage des documents selon les droits de l'utilisateur, authentification, journalisation maîtrisée, évaluation automatique à chaque changement de modèle.
 - Étapes suivantes envisagées : lien avec des données d'essais, agents combinant recherche documentaire et analyse de données, proposition et priorisation d'expériences.
+
+## Résultats
+
+Corpus : 15 articles en libre accès (CC BY), découpés en 833 passages.
+
+### Recherche — 22 questions de test, dont 6 en français
+
+| Modèle d'embeddings | Taille des passages | hit@5 | MRR |
+| --- | --- | --- | --- |
+| nomic-embed-text | 1000 caractères | 0,95 | 0,90 |
+| mxbai-embed-large | 1000 caractères | 0,95 | 0,92 |
+| nomic-embed-text | 500 caractères | 0,91 | 0,91 |
+
+- **hit@5** : part des questions dont le bon article figure dans les 5 premiers passages. **MRR** : récompense aussi le rang (1 si premier, 0,5 si deuxième…).
+- Les passages de 1000 caractères retrouvent mieux la bonne source que ceux de 500.
+- mxbai classe un peu mieux la bonne source, mais il est plus lourd : nomic reste le choix par défaut.
+- Seul raté : une question en français sans terme technique commun avec l'article anglais ; la même question en anglais retrouve le bon article. Pistes : modèle d'embeddings multilingue, ou reformulation de la question par le LLM avant la recherche.
+- Avec 22 questions, une question vaut 4,5 points : ces écarts indiquent des tendances.
+
+![Onglet Évaluation de l'interface](docs/evaluation.png)
+
+### Génération
+
+- **Question hors corpus** (« Quel est le prix d'un litre d'huile moteur ? ») : le modèle répond qu'il ne trouve pas l'information dans les extraits fournis, au lieu d'inventer. Les passages récupérés ont une similarité de 0,55, contre environ 0,85 pour une question couverte par le corpus.
+- **Cas d'erreur observé** : la recherche retrouve le bon article, mais le modèle local (llama3.1:8b) déduit une réponse fausse à partir d'un passage incomplet. La citation de la page a permis de détecter l'erreur. Pistes : plus de passages (réglable dans l'interface), prompt plus strict, reclassement des passages (reranker), modèle plus capable.
+
+### Extraction des mesures
+
+- 100 mesures extraites de 80 passages, en local.
+- Phrase-preuve retrouvée dans le texte source : 95 %.
+- Vérification manuelle de 10 lignes : 8/10 correctes. Erreur typique : additif mal attribué alors que la phrase-preuve est juste.
+- Limite : les 80 passages traités proviennent de 2 articles ; la prochaine étape est un échantillonnage sur tout le corpus.
+
+## Aperçu de l'interface
+
+| Réponse citée | Passage source surligné |
+| --- | --- |
+| ![Réponse citée avec ses sources](docs/question.png) | ![Passage source avec les termes de la question surlignés](docs/source.png) |
+
+| Question hors corpus | Mesures extraites |
+| --- | --- |
+| ![Le modèle indique que l'information est absente](docs/horscorpus.png) | ![Coefficients de frottement extraits par formulation](docs/mesures.png) |
 
 ## Licence
 
