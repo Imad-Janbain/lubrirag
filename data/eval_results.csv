@@ -1,0 +1,4 @@
+run,embed_model,chunk_size,hit_at_5,mrr,n_questions
+nomic · 1000 car.,nomic-embed-text,1000,0.9545,0.8955,22
+mxbai · 1000 car.,mxbai-embed-large,1000,0.9545,0.9242,22
+nomic · 500 car.,nomic-embed-text,500,0.9091,0.9091,22
