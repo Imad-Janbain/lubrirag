@@ -1,90 +1,94 @@
-# LubriRAG
+# AI Filmmaking Pipeline
 
-Assistant de recherche sur la littérature scientifique des **additifs de lubrifiants** (ZDDP, MoDTC, modificateurs de friction) :
+Multi-agent system that turns a one-line concept into a finished short film:
 
-- **questions-réponses sourcées** (RAG) : chaque affirmation renvoie à l'article et à la page ;
-- **extraction de mesures expérimentales** (additif, concentration, essai, coefficient de frottement, usure) en tableau validé, chaque ligne étant accompagnée de sa phrase source ;
-- **évaluation chiffrée** de la recherche et comparaison d'un LLM local (Ollama) et d'un LLM via API (Mistral), suivie dans MLflow.
+```
+Idea → Story → Screenplay → Story Bible → Storyboard → Reference assets → Shots
+     → Video (generate → QC → regenerate) → Voice / Ambience / Score → Film QC → Edit → Final
+```
 
-Projet personnel d'apprentissage du RAG et des LLM appliqués à la R&D en formulation.
+Zero Python dependencies (stdlib only) + `ffmpeg`. Runs fully offline in `--mock` mode.
 
-## Données
+## Quick start
 
-Uniquement des articles scientifiques **en libre accès sous licence CC BY**, listés avec leur DOI dans [`data/sources.csv`](data/sources.csv). Les PDF ne sont pas redistribués dans ce dépôt (téléchargement : `make pdfs`). Le fichier `data/chunks.jsonl` contient les passages extraits de ces articles, avec attribution, conformément à la licence CC BY.
+```bash
+# offline demo: canned agents + ffmpeg placeholder media, exercises every stage incl. the QC loop
+python -m ai_film.cli "A detective discovers that his future self is committing the murders." \
+    --project out/recursion --mock --length 60
+
+# real LLM agents (needs ANTHROPIC_API_KEY); media backends still placeholders until you wire them
+python -m ai_film.cli "..." --project out/recursion --length 90 --genre thriller --tone "slow dread"
+```
+
+Output folder:
+
+| File | Stage | Produced by |
+|---|---|---|
+| `story.json` | logline, characters, world, themes, 3 acts, scene list | `StoryAgent` |
+| `screenplay.json` / `.fountain` | action + dialogue per scene | `ScreenwriterAgent` |
+| `bible.json` | canonical character/location prompts, style, palette, voices | `DirectorAgent` |
+| `shotlist.json` | every shot: camera, action, dialogue, duration, resolved prompt, refs, QC status | `StoryboardAgent` + `ShotAgent` |
+| `refs/` | character sheets + location plates (reused for every video shot) | image backend |
+| `shots/` | one clip per attempt, `S02_SH01_a2.mp4` = scene 2, shot 1, attempt 2 | video backend |
+| `audio/` | per-line TTS, per-shot ambience, score | TTS / audio backend |
+| `qc_report.json` | story-level continuity / coherence / pacing issues | `FilmQCAgent` |
+| `edl.json` | edit decision list (order, transitions, subtitles) | `Editor` |
+| `<title>_final.mp4` | rendered film | `Editor` (ffmpeg) |
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    A[Articles PDF<br/>CC BY + DOI] --> B[Découpage<br/>passages + page]
-    B --> C[Embeddings]
-    C --> D[(Chroma)]
-    Q[Question FR/EN] --> R[Recherche<br/>top-5 passages]
-    D --> R
-    R --> L[LLM<br/>Ollama ou Mistral]
-    L --> S[Réponse citée]
-    B --> X[Extraction LLM<br/>JSON + preuve]
-    X --> V[Validation<br/>Pydantic]
-    V --> T[Tableau de mesures]
+```
+ai_film/
+  models.py           typed artifacts (Idea, Story, Screenplay, StoryBible, Shot, QCReport, EDL...)
+  llm.py              LLM abstraction: AnthropicLLM (urllib, no SDK) / MockLLM
+  agents/
+    story.py          Idea -> Story
+    screenwriter.py   Story -> Screenplay
+    director.py       Story + Screenplay -> StoryBible   (consistency source of truth)
+    storyboard.py     Screenplay scene -> shots (3-8s, one action each)
+    shot.py           injects bible fragments + reference images into each shot prompt (deterministic)
+    qc.py             ShotQC (vision critic on sampled frames) + FilmQCAgent (story-level)
+  generators/
+    base.py           protocols: ImageGenerator, VideoGenerator, TTS, AudioGenerator, VisionCritic
+    mock.py           offline ffmpeg-based implementations (with simulated bad takes)
+    anthropic_critic.py  real multimodal critic (frames + refs -> rubric JSON)
+    template_real.py  skeleton for wiring Higgsfield / Runway / Kling / ElevenLabs / Suno ...
+  audio.py            TTS casting from bible voices, timing inside shots, ambience, score
+  editing.py          EDL builder + ffmpeg render (mix, subtitles, transitions, grade)
+  orchestrator.py     stage runner with JSON checkpoints and the generate/QC/regenerate loop
+  cli.py
 ```
 
-| Brique | Choix | Pourquoi |
-| --- | --- | --- |
-| Lecture PDF | PyMuPDF | rapide, texte par page pour citer la source |
-| Embeddings | `nomic-embed-text` (Ollama) / `mistral-embed` | local et léger / via API |
-| Base vectorielle | Chroma (fichiers locaux) | aucune infrastructure à installer |
-| LLM | `llama3.1:8b` (Ollama) / `mistral-small-latest` | même code grâce à l'API compatible OpenAI |
-| Sortie structurée | JSON + Pydantic | rejet des réponses invalides |
-| Suivi | MLflow | métriques d'évaluation, traçage optionnel des appels LLM |
-| Interface | Streamlit | démonstration |
-| Livraison | Docker Compose, GitHub Actions | démo en une commande, tests et scan de secrets à chaque push |
+### How consistency is enforced
+1. `DirectorAgent` writes one **canonical `visual_prompt` per character and location**. The
+   `ShotAgent` never paraphrases it; it concatenates it verbatim into every shot prompt.
+2. Reference images are generated once from those prompts (`refs/`) and attached to every
+   shot that features the character/location, so the video backend can condition on them.
+3. `ShotQC` samples frames from each clip and asks a vision critic to score
+   character consistency, continuity, visual quality, action match against the references.
+   Fail → the critic's `fix_prompt_delta` is appended and the shot is regenerated
+   (up to `--max-attempts`). Still failing → kept and tagged `[NEEDS HUMAN REVIEW]`.
+4. `FilmQCAgent` reviews the whole shot list against the screenplay for story-level issues.
 
-## Démarrage rapide avec Docker
+### Human in the loop
+Every stage is a JSON checkpoint. Edit `bible.json` (recast a character, change the palette)
+then rerun with `--from assets` to regenerate refs, shots, audio and the cut. Edit
+`shotlist.json` and rerun with `--from video`. Nothing upstream is recomputed.
 
-Prérequis : Docker. Aucune clé d'API : tout tourne en local et aucune donnée ne sort de la machine.
+## Wiring real backends
+Implement the protocols in `generators/base.py` (see `template_real.py`) and register them in
+`cli.build_backends`. The agents and orchestrator are backend-agnostic. Recommended mapping:
 
-```bash
-git clone https://github.com/<votre-compte>/lubrirag.git && cd lubrirag
-docker compose up --build
-```
+| Protocol | Good fits |
+|---|---|
+| `ImageGenerator` | Flux, Imagen, Higgsfield image models |
+| `VideoGenerator` | image-to-video with reference conditioning (Kling, Runway Gen-4, Veo, Higgsfield) |
+| `TTS` | ElevenLabs (create one voice per bible character, cache the id) |
+| `AudioGenerator` | Stable Audio / Suno for score, ElevenLabs SFX for ambience |
+| `VisionCritic` | `AnthropicVisionCritic` (ships here) |
 
-Ouvrir http://localhost:8501. Le premier lancement télécharge les modèles (environ 2,5 Go) et construit l'index. Dans Docker, un modèle plus petit (`llama3.2:3b`) est utilisé par défaut pour tourner sur un CPU ; pour en choisir un autre : `OLLAMA_CHAT_MODEL=llama3.1:8b docker compose up`.
-
-## Installation locale
-
-Prérequis : [uv](https://docs.astral.sh/uv/) et [Ollama](https://ollama.com).
-
-```bash
-ollama pull llama3.1:8b && ollama pull nomic-embed-text
-make setup        # dépendances + fichier .env à partir de .env.example
-make pdfs         # télécharge les articles listés dans data/sources.csv
-make ingest       # PDF -> data/chunks.jsonl
-make index        # passages -> index vectoriel
-make ask Q="What is the combined effect of ZDDP and MoDTC on friction?"
-make app          # interface sur http://localhost:8501
-```
-
-Pour utiliser Mistral : renseigner `MISTRAL_API_KEY` dans `.env`, mettre `PROVIDER=mistral`, puis relancer `make index`.
-
-## Évaluation
-
-- `make eval` : hit@5 et MRR de la recherche sur un jeu de questions écrit à la main ([`data/eval.csv`](data/eval.csv)), enregistrés dans MLflow (`uv run mlflow ui`).
-- `make extract` : extraction des mesures ; contrôle automatique que la phrase-preuve existe dans le texte source, puis vérification manuelle d'un échantillon contre les PDF.
-- `make test` : tests unitaires (découpage, validation des extractions, métriques), exécutés en intégration continue.
-
-## Sécurité et confidentialité
-
-- Aucun secret dans le dépôt : clés dans `.env` (ignoré par Git et exclu de l'image Docker), modèle fourni dans `.env.example`, scan des secrets (gitleaks) à chaque push.
-- Mode local par défaut (Ollama) : les documents ne quittent pas la machine. Une API gratuite n'est utilisée qu'avec des documents publics ; pour des documents internes, il faut un modèle hébergé en interne ou un contrat entreprise.
-- Les passages récupérés sont traités comme des données et non comme des instructions (protection contre l'injection de prompt).
-- Pour un usage en entreprise, il resterait à ajouter : le filtrage des documents selon les droits de l'utilisateur, l'authentification, la journalisation maîtrisée et l'évaluation automatique à chaque changement de modèle.
-
-## Limites
-
-- Corpus volontairement réduit et jeu d'évaluation de petite taille : les métriques indiquent des tendances.
-- Les tableaux et figures des PDF sont mal lus par l'extraction texte ; une analyse de mise en page ou un modèle vision serait nécessaire.
-- Les mesures extraites doivent être vérifiées par un expert avant tout usage.
-
-## Licence
-
-Code sous licence MIT. Les articles restent la propriété de leurs auteurs (licence CC BY, voir `data/sources.csv`).
+## Extending
+- Parallel generation: shots are independent; wrap the video loop in a `ThreadPoolExecutor`.
+- Lip sync: after TTS, pass `audio/<shot>_dlg*.wav` to a lip-sync model before QC.
+- Per-act score: split the music cue in `audio.py` by `Scene.act`.
+- Cost control: `Shot.attempts` + a budget counter in the orchestrator.
