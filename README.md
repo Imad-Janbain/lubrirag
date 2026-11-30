@@ -74,7 +74,7 @@ git clone https://github.com/Imad-Janbain/lubrirag.git && cd lubrirag
 docker compose up --build
 ```
 
-Ouvrir http://localhost:8501. Le premier lancement télécharge les modèles (environ 2,5 Go) et construit l'index. Dans Docker, un modèle plus petit (`llama3.2:3b`) est utilisé par défaut pour tourner sur un CPU ; pour en choisir un autre : `OLLAMA_CHAT_MODEL=llama3.1:8b docker compose up`.
+Ouvrir http://localhost:8501 quand le terminal affiche `LubriRAG ready`. Le premier lancement prend environ 5 à 10 minutes sur un ordinateur sans GPU : téléchargement des modèles (environ 2,5 Go), chargement du LLM, puis construction de l'index (la progression `indexed …/833` s'affiche dans le terminal). Les lancements suivants démarrent en quelques secondes. La réponse s'affiche au fil de la génération. Dans Docker, un modèle plus petit (`llama3.2:3b`) est utilisé par défaut pour tourner sur un CPU ; pour en choisir un autre : `OLLAMA_CHAT_MODEL=llama3.1:8b docker compose up`.
 
 ## Installation locale
 

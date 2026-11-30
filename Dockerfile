@@ -13,9 +13,11 @@ COPY data ./data
 RUN uv sync --frozen --no-dev
 
 ENV PATH="/app/.venv/bin:$PATH"
-RUN useradd --create-home appuser && chown -R appuser /app
+# chroma_db must exist and belong to appuser, otherwise the Docker volume is created as root (read-only for the app)
+RUN useradd --create-home appuser && mkdir -p /app/chroma_db && chown -R appuser /app
 USER appuser
 
 EXPOSE 8501
-HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"
-CMD ["streamlit", "run", "app/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8501"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=600s CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"
+# Build the vector index before starting the interface (progress is shown in the logs), then serve the app
+CMD ["sh", "-c", "python -m lubrirag.index --if-empty && echo 'LubriRAG ready: open http://localhost:8501' && exec streamlit run app/streamlit_app.py --server.address=0.0.0.0 --server.port=8501 --server.headless=true --browser.gatherUsageStats=false"]

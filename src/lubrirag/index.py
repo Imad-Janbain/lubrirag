@@ -1,6 +1,7 @@
 """Step 3 - Embed the chunks and store them in a local Chroma vector database."""
 
 import json
+import sys
 import time
 from pathlib import Path
 
@@ -32,7 +33,7 @@ def load_chunks(path: Path) -> list[dict]:
         return [json.loads(line) for line in f]
 
 
-def build_index(chunks: list[dict], progress=print) -> int:
+def build_index(chunks: list[dict], progress=lambda done, total: print(f"indexed {done}/{total}")) -> int:
     col = get_collection()
     for i in range(0, len(chunks), BATCH_SIZE):
         batch = chunks[i : i + BATCH_SIZE]
@@ -42,12 +43,24 @@ def build_index(chunks: list[dict], progress=print) -> int:
             embeddings=embed([c["text"] for c in batch], "doc"),
             metadatas=[{k: c[k] for k in ("file", "title", "doi", "page")} for c in batch],
         )
-        progress(f"indexed {min(i + BATCH_SIZE, len(chunks))}/{len(chunks)}")
+        progress(min(i + BATCH_SIZE, len(chunks)), len(chunks))
         if PROVIDER == "mistral":
             time.sleep(1.2)  # free tier: about one request per second
     return col.count()
 
 
+def ensure_index() -> int:
+    """Build the index only if it is empty (used at container start-up)."""
+    col = get_collection()
+    if col.count() == 0:
+        print(f"Building the vector index ({EMBED_MODEL}), first launch only...", flush=True)
+        build_index(load_chunks(DATA_DIR / "chunks.jsonl"))
+    return col.count()
+
+
 if __name__ == "__main__":
-    total = build_index(load_chunks(DATA_DIR / "chunks.jsonl"))
+    if "--if-empty" in sys.argv:
+        total = ensure_index()
+    else:
+        total = build_index(load_chunks(DATA_DIR / "chunks.jsonl"))
     print(f"Collection ready: {total} passages ({PROVIDER} / {EMBED_MODEL})")

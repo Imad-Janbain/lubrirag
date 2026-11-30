@@ -32,17 +32,27 @@ def build_context(hits: list[dict]) -> str:
     return "\n\n".join(f"[{i}] ({h['title']}, p.{h['page']})\n{h['text']}" for i, h in enumerate(hits, start=1))
 
 
+def build_messages(question: str, hits: list[dict]) -> list[dict]:
+    return [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": f"Excerpts:\n{build_context(hits)}\n\nQuestion: {question}"},
+    ]
+
+
 def answer(question: str, k: int = 5) -> tuple[str, list[dict]]:
     hits = retrieve(question, k)
-    resp = client.chat.completions.create(
-        model=CHAT_MODEL,
-        temperature=0,
-        messages=[
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": f"Excerpts:\n{build_context(hits)}\n\nQuestion: {question}"},
-        ],
-    )
+    resp = client.chat.completions.create(model=CHAT_MODEL, temperature=0, messages=build_messages(question, hits))
     return resp.choices[0].message.content, hits
+
+
+def stream_answer(question: str, hits: list[dict]):
+    """Yield the answer token by token, so the interface shows text as soon as the model starts writing."""
+    stream = client.chat.completions.create(
+        model=CHAT_MODEL, temperature=0, messages=build_messages(question, hits), stream=True
+    )
+    for chunk in stream:
+        if chunk.choices and chunk.choices[0].delta.content:
+            yield chunk.choices[0].delta.content
 
 
 if __name__ == "__main__":

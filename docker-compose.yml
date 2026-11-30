@@ -3,6 +3,8 @@
 services:
   ollama:
     image: ollama/ollama:latest
+    environment:
+      OLLAMA_KEEP_ALIVE: 24h   # keep the models in memory between questions
     volumes:
       - ollama:/root/.ollama
     healthcheck:
@@ -18,7 +20,8 @@ services:
         condition: service_healthy
     environment:
       OLLAMA_HOST: http://ollama:11434
-    entrypoint: ["/bin/sh", "-c", "ollama pull ${OLLAMA_CHAT_MODEL:-llama3.2:3b} && ollama pull ${OLLAMA_EMBED_MODEL:-nomic-embed-text}"]
+    # download the models, then load the chat model once so the first question does not wait for it
+    entrypoint: ["/bin/sh", "-c", "ollama pull ${OLLAMA_CHAT_MODEL:-llama3.2:3b} && ollama pull ${OLLAMA_EMBED_MODEL:-nomic-embed-text} && ollama run ${OLLAMA_CHAT_MODEL:-llama3.2:3b} 'Reply OK' > /dev/null && echo 'Models ready'"]
     restart: "no"
 
   app:
@@ -30,6 +33,7 @@ services:
       OLLAMA_BASE_URL: http://ollama:11434
       OLLAMA_CHAT_MODEL: ${OLLAMA_CHAT_MODEL:-llama3.2:3b}   # small model: runs on a laptop CPU
       OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-nomic-embed-text}
+      DEFAULT_K: "3"   # fewer passages: faster answers on a laptop CPU
     volumes:
       - chroma:/app/chroma_db
     depends_on:

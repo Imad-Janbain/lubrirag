@@ -23,3 +23,7 @@ mlartifacts/
 mlflow.db
 mlflow.db
 mlflow.db
+
+# local presentation material (logo, demo video)
+Presentation/
+presentation/

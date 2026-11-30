@@ -1,6 +1,7 @@
 """Step 7 - Streamlit interface: cited answers, extracted measurements, sources and architecture."""
 
 import html
+import os
 import re
 
 import pandas as pd
@@ -8,7 +9,7 @@ import streamlit as st
 
 from lubrirag.config import CHAT_MODEL, DATA_DIR, EMBED_MODEL, PROVIDER
 from lubrirag.index import build_index, get_collection, load_chunks
-from lubrirag.rag import answer
+from lubrirag.rag import retrieve, stream_answer
 
 REPO_URL = "https://github.com/Imad-Janbain/lubrirag"
 EXAMPLES = [
@@ -64,7 +65,7 @@ def friction_values(df: pd.DataFrame) -> pd.DataFrame:
 def ensure_index() -> int:
     """Build the vector index on first launch (e.g. in Docker), from the committed chunks."""
     if get_collection().count() == 0:
-        build_index(load_chunks(DATA_DIR / "chunks.jsonl"), progress=lambda _: None)
+        build_index(load_chunks(DATA_DIR / "chunks.jsonl"), progress=lambda done, total: None)
     return get_collection().count()
 
 
@@ -92,7 +93,7 @@ with st.sidebar:
     else:
         st.warning("Mode API : réservé aux documents publics.")
     st.divider()
-    k = st.slider("Nombre de passages donnés au LLM", min_value=3, max_value=10, value=5,
+    k = st.slider("Nombre de passages donnés au LLM", min_value=3, max_value=10, value=int(os.getenv("DEFAULT_K", "5")),
                   help="Plus de passages : plus de chances d'avoir l'information, mais plus de bruit et de lenteur.")
     st.divider()
     st.caption("Articles en libre accès (licence CC BY). Résultats générés automatiquement : "
@@ -123,9 +124,9 @@ with tab_qa:
     question = st.text_input("Ta question, en français ou en anglais", key="question")
     if question:
         with st.spinner(f"Recherche parmi {n_passages} passages ({k} retenus)…"):
-            reply, hits = answer(question, k=k)
-        with st.container(border=True):
-            st.markdown(reply)
+            hits = retrieve(question, k=k)
+        with st.container(border=True), st.spinner("Le LLM local rédige la réponse…"):
+            st.write_stream(stream_answer(question, hits))
         st.subheader("Sources citées")
         for i, h in enumerate(hits, start=1):
             with st.expander(f"[{i}] {h['title']} — page {h['page']} · similarité {h['score']:.2f}"):
