@@ -156,3 +156,21 @@ Corpus : 15 articles en libre accès (CC BY), découpés en 833 passages.
 ## Licence
 
 Code sous licence MIT. Les articles restent la propriété de leurs auteurs (licence CC BY, voir `data/sources.csv`).
+
+## Retrieval benchmark: general vs chemistry-specific embeddings, hybrid search
+
+Same 833 passages, same 22 test questions, k = 5 (`scripts/compare_embeddings.py`, logged in MLflow).
+
+| Retrieval method | hit@1 | hit@5 | MRR |
+|---|---|---|---|
+| nomic-embed-text-v1.5 (current) | 0.86 | 0.95 | 0.90 |
+| ChEmbed (chemistry-specific, 2025) | 0.86 | 0.95 | 0.89 |
+| bge-m3 (multilingual) | 0.91 | 0.91 | 0.91 |
+| BM25 (keywords only) | 0.86 | 0.95 | 0.91 |
+| **nomic + BM25 (hybrid, RRF fusion)** | **0.91** | **1.00** | **0.94** |
+| bge-m3 + BM25 (hybrid, RRF fusion) | 0.95 | 0.95 | 0.95 |
+
+Takeaways: the chemistry-specific model brings no significant gain on these tribology papers; We will try them soon on other papers.. hybrid search (meaning + exact terms) retrieves the right source for all 22 questions. With 22 questions these are trends, not proof.
+
+Run it: `uv run --group bench python scripts/compare_embeddings.py`
+(ChEmbed is gated on Hugging Face and licensed CC BY-NC 4.0: request access first.)
